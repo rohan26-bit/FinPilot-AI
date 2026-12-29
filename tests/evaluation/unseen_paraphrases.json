@@ -1,0 +1,62 @@
+[
+  {
+    "id": "unseen-1",
+    "category": "reading",
+    "prompt": "Give me my December 2026 net outlay and top spending area.",
+    "expected_intent": "monthly_spending_and_top_category",
+    "acceptable_tools": ["analytics__get_monthly_expenses", "analytics__get_top_categories"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["₹40,000.00"]
+  },
+  {
+    "id": "unseen-2",
+    "category": "budgeting",
+    "prompt": "Have I crossed my dining and food cap for 2026-12?",
+    "expected_intent": "check_food_budget",
+    "acceptable_tools": ["budgets__check_budget_status", "budgets__get_budget", "budgets__get_remaining_budget", "budgets__get_budget_summary"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["₹7,500.00"]
+  },
+  {
+    "id": "unseen-3",
+    "category": "comparison",
+    "prompt": "Contrast my net spending in 2026-11 versus 2026-12.",
+    "expected_intent": "compare_nov_dec",
+    "acceptable_tools": ["analytics__compare_monthly_expenses"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["₹33,000.00", "₹40,000.00"]
+  },
+  {
+    "id": "unseen-4",
+    "category": "writing",
+    "prompt": "Please log ₹925 under travel for 2026-12-24 at Uber.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_text_substrings": ["925", "travel"]
+  },
+  {
+    "id": "unseen-5",
+    "category": "filtering",
+    "prompt": "List expenses of at least ₹6,000 in 2026-12.",
+    "expected_intent": "filter_min_amount",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": []
+  },
+  {
+    "id": "unseen-6",
+    "category": "reading",
+    "prompt": "Check if any single expense stands out statistically as unusual.",
+    "expected_intent": "detect_unusual",
+    "acceptable_tools": ["analytics__detect_unusual_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": []
+  }
+]

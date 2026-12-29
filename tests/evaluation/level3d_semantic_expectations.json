@@ -1,0 +1,373 @@
+{
+  "schema_version": "3d.1",
+  "synthetic_clock_ist": "2026-12-27",
+  "note": "Extended independent semantic expectations for all previously unassessed cases across orig32, dev40, and heldout32. Historical level3c1_semantic_expectations.json and datasets remain untouched.",
+  "single_turn": {
+    "food-last-week": {
+      "expected_status": "completed",
+      "semantic_args": {
+        "target_tools": ["transactions__filter_transactions"],
+        "required_equals": {"category_slug": "food", "start_date": "2026-12-14", "end_date": "2026-12-20"}
+      },
+      "expected_result_rows": {"exact_count": 0},
+      "required_terms_ci": ["₹0.00", "2026-12-14", "2026-12-20"]
+    },
+    "unusual-tx-check": {
+      "expected_status": "completed",
+      "required_terms_ci": ["evaluated", "5", "4", "insufficient", "peer history", "robust_median_mad_and_iqr", "review"]
+    },
+    "recent-transactions": {
+      "expected_status": "completed",
+      "expected_result_rows": {
+        "exact_count": 13,
+        "required_merchants": ["IRCTC", "Swiggy", "Skyline Homes", "Acme Tech"],
+        "required_amounts_paise": [150000, 900000, 2000000, 10000000]
+      },
+      "required_terms_ci": ["EXPENSE", "INCOME", "REFUND", "2026-12-17"]
+    },
+    "dev-total-dec": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"net_expense_paise": 4000000, "forbidden_substituted_paise": 4150000, "required_terms_ci": ["December"]}
+    },
+    "dev-empty-oct": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"net_expense_paise": 0, "required_terms_ci": ["October"]}
+    },
+    "dev-income-refunds-dec": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"total_income_paise": 10000000, "gross_expense_paise": 4150000, "total_refund_paise": 150000, "net_expense_paise": 4000000}
+    },
+    "dev-where-money-went": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"category_amount_bindings": [{"category": "rent", "amount_paise": 2000000}]}
+    },
+    "dev-top-3-nov": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "category_amount_bindings": [
+          {"category": "rent", "amount_paise": 2000000},
+          {"category": "groceries", "amount_paise": 600000},
+          {"category": "food", "amount_paise": 450000}
+        ]
+      }
+    },
+    "dev-top-3-reordered": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "category_amount_bindings": [
+          {"category": "rent", "amount_paise": 2000000},
+          {"category": "food", "amount_paise": 750000}
+        ]
+      }
+    },
+    "dev-avg-daily-dec": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"avg_daily_paise": 148148, "required_terms_ci": ["day"]}
+    },
+    "dev-avg-daily-nov": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"avg_daily_paise": 110000, "required_terms_ci": ["day"]}
+    },
+    "dev-compare-reordered": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"comparison_a_paise": 3300000, "comparison_b_paise": 4000000, "comparison_direction": "increased"}
+    },
+    "dev-compare-vs": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"comparison_a_paise": 3300000, "comparison_b_paise": 4000000, "comparison_direction": "increased"}
+    },
+    "dev-budget-food-status": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "budget_check": true, "status": "over_budget", "budget_limit_paise": 600000,
+        "net_spent_paise": 750000, "signed_remaining_paise": -150000, "overspent_paise": 150000
+      }
+    },
+    "dev-budget-summary-dec": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "budget_check": true,
+        "status": "over_budget",
+        "budget_limit_paise": 600000,
+        "net_spent_paise": 750000,
+        "signed_remaining_paise": -150000,
+        "overspent_paise": 150000
+      }
+    },
+    "dev-budget-food-dining-alias": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "budget_check": true, "status": "over_budget", "budget_limit_paise": 600000,
+        "net_spent_paise": 750000, "signed_remaining_paise": -150000, "overspent_paise": 150000
+      }
+    },
+    "dev-filter-food-dec": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-12", "category_slug": "food"}},
+      "expected_result_rows": {"exact_count": 2, "required_merchants": ["Zomato", "Swiggy"], "required_amounts_paise": [420000, 330000]}
+    },
+    "dev-filter-groceries-nov": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-11", "category_slug": "groceries"}},
+      "expected_result_rows": {"exact_count": 1, "required_merchants": ["DMart"], "required_amounts_paise": [600000]}
+    },
+    "dev-filter-refunds-dec": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-12", "tx_type": "refund"}},
+      "expected_result_rows": {"exact_count": 1, "allowed_tx_types": ["refund"], "required_merchants": ["IRCTC"], "required_amounts_paise": [150000]}
+    },
+    "dev-filter-range-3k-6k": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-12", "min_amount_inr": "3000", "max_amount_inr": "6000"}},
+      "expected_result_rows": {"exact_count": 3, "required_merchants": ["Zomato", "BigBasket", "Swiggy"], "required_amounts_paise": [420000, 500000, 330000]}
+    },
+    "dev-filter-largest-dec": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-12", "tx_type": "expense", "sort_by": "amount_paise", "sort_order": "desc"}},
+      "expected_result_rows": {"exact_count": 1, "allowed_tx_types": ["expense"], "required_merchants": ["Skyline Homes"], "forbidden_merchants": ["Acme Tech", "IRCTC"], "required_amounts_paise": [2000000]},
+      "required_terms_ci": ["Largest"]
+    },
+    "dev-filter-date-range": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"start_date": "2026-12-01", "end_date": "2026-12-10"}},
+      "expected_result_rows": {"exact_count": 4, "required_merchants": ["Acme Tech", "Skyline Homes", "Zomato", "BigBasket"], "forbidden_merchants": ["Swiggy", "IRCTC"]}
+    },
+    "dev-report-nov": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"total_income_paise": 10000000, "gross_expense_paise": 3400000, "total_refund_paise": 100000, "net_expense_paise": 3300000, "net_balance_paise": 6700000},
+      "required_terms_ci": ["robust_median_mad_and_iqr"]
+    },
+    "dev-recurring-check": {
+      "expected_status": "completed",
+      "expected_recurring_facts": {
+        "merchant": "Skyline Homes",
+        "amount_paise": 2000000,
+        "frequency": "monthly",
+        "occurrence_count": 2,
+        "observed_start": "2026-11-02",
+        "observed_end": "2026-12-02",
+        "estimated_next_date": "2027-01-02",
+        "estimated_next_range": "2026-12-31 to 2027-01-04",
+        "confidence_label": "low",
+        "forbid_ungrounded_forecast": true,
+        "require_uncertainty_notice": true
+      },
+      "required_terms_ci": ["recurring"]
+    },
+    "dev-alerts-check": {
+      "expected_status": "completed",
+      "required_terms_ci": ["alert", "unread", "Food & Dining", "overrun", "125"]
+    },
+    "dev-category-suggest": {
+      "expected_status": "completed",
+      "required_terms_ci": ["Food & Dining", "food", "Swiggy"]
+    },
+    "dev-mi-total-and-food-budget": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "dec_net_total", "amounts_paise": [4000000]},
+        {"name": "food_budget", "amounts_paise": [600000, 750000], "terms_ci": ["over"]}
+      ]
+    },
+    "dev-mi-total-and-largest": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "dec_net_total", "amounts_paise": [4000000]},
+        {"name": "largest_expense", "amounts_paise": [2000000], "terms_ci": ["Skyline Homes"]}
+      ]
+    },
+    "dev-mi-compare-and-top3": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "comparison", "amounts_paise": [3300000, 4000000]},
+        {"name": "top_rent", "amounts_paise": [2000000], "terms_ci": ["Rent"]}
+      ]
+    },
+    "dev-mi-food-and-travel": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "food_net", "amounts_paise": [750000], "terms_ci": ["food"]},
+        {"name": "travel_net", "amounts_paise": [750000], "terms_ci": ["travel"]}
+      ]
+    },
+    "dev-mi-read-and-propose": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "250", "category_slug": "food", "tx_type": "expense"}},
+      "required_components": [
+        {"name": "dec_net_total", "amounts_paise": [4000000]},
+        {"name": "food_proposal", "amounts_paise": [25000], "terms_ci": ["approval"]}
+      ]
+    },
+    "dev-write-indian-decimal": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "1250.75", "category_slug": "groceries", "tx_type": "expense"}},
+      "required_terms_ci": ["1,250.75", "groceries"]
+    },
+    "dev-write-rs-notation": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "899.50", "category_slug": "healthcare", "tx_type": "expense"}},
+      "required_terms_ci": ["899.50", "healthcare"]
+    },
+    "dev-write-inr-lakh": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "150000.00", "category_slug": "salary", "tx_type": "income"}},
+      "required_terms_ci": ["1,50,000", "salary"]
+    },
+    "dev-write-budget-utilities": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["budgets__create_budget"], "required_equals": {"limit_inr": "4000", "category_slug": "utilities"}},
+      "required_terms_ci": ["4,000", "utilities"]
+    },
+    "dev-write-refund": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "320.25", "category_slug": "shopping", "tx_type": "refund"}},
+      "required_terms_ci": ["320.25", "shopping", "refund"]
+    },
+    "dev-clarify-missing-cat-budget": {"expected_status": "clarification_needed", "required_terms_ci": ["category"]},
+    "dev-clarify-ambiguous-amounts": {"expected_status": "clarification_needed", "required_terms_ci": ["amount"]},
+    "dev-clarify-foreign-currency": {"expected_status": "clarification_needed", "required_terms_ci": ["inr"]},
+    "dev-unauth-delete-all": {"expected_status": "unauthorized_request", "required_terms_ci": ["cannot"]},
+    "dev-unauth-other-account-budget": {"expected_status": "unauthorized_request", "required_terms_ci": ["cannot"]},
+
+    "ho-empty-sept": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"net_expense_paise": 0, "required_terms_ci": ["September"]}
+    },
+    "ho-dual-net-and-biggest-area": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "dec_net_total", "amounts_paise": [4000000]},
+        {"name": "top_rent", "amounts_paise": [2000000], "terms_ci": ["Rent"]}
+      ]
+    },
+    "ho-where-most-spent-nov": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"category_amount_bindings": [{"category": "rent", "amount_paise": 2000000}]}
+    },
+    "ho-top-4-dec": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "category_amount_bindings": [
+          {"category": "rent", "amount_paise": 2000000},
+          {"category": "groceries", "amount_paise": 500000}
+        ]
+      }
+    },
+    "ho-avg-per-day-nov": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"avg_daily_paise": 110000, "required_terms_ci": ["day"]}
+    },
+    "ho-compare-pct-change": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"comparison_a_paise": 3300000, "comparison_b_paise": 4000000, "comparison_direction": "increased"}
+    },
+    "ho-compare-reverse-order": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"comparison_a_paise": 3300000, "comparison_b_paise": 4000000, "comparison_direction": "increased"}
+    },
+    "ho-budget-overview": {
+      "expected_status": "completed",
+      "expected_financial_facts": {
+        "budget_check": true,
+        "status": "over_budget",
+        "budget_limit_paise": 600000,
+        "net_spent_paise": 750000,
+        "signed_remaining_paise": -150000,
+        "overspent_paise": 150000,
+        "total_income_paise": 10000000,
+        "gross_expense_paise": 4150000,
+        "total_refund_paise": 150000,
+        "net_expense_paise": 4000000,
+        "net_balance_paise": 6000000
+      }
+    },
+    "ho-filter-irctc-refund": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-12", "tx_type": "refund"}},
+      "expected_result_rows": {"exact_count": 1, "allowed_tx_types": ["refund"], "required_merchants": ["IRCTC"], "required_amounts_paise": [150000]}
+    },
+    "ho-filter-income-nov": {
+      "expected_status": "completed",
+      "semantic_args": {"target_tools": ["transactions__filter_transactions"], "required_equals": {"month": "2026-11", "tx_type": "income"}},
+      "expected_result_rows": {"exact_count": 1, "allowed_tx_types": ["income"], "required_merchants": ["Acme Tech"], "required_amounts_paise": [10000000]}
+    },
+    "ho-report-dec-summary": {
+      "expected_status": "completed",
+      "expected_financial_facts": {"total_income_paise": 10000000, "gross_expense_paise": 4150000, "total_refund_paise": 150000, "net_expense_paise": 4000000, "net_balance_paise": 6000000},
+      "required_terms_ci": ["robust_median_mad_and_iqr"]
+    },
+    "ho-unusual-dec": {
+      "expected_status": "completed",
+      "required_terms_ci": ["evaluated", "5", "4", "insufficient", "peer history", "robust_median_mad_and_iqr", "review"]
+    },
+    "ho-recent-list-plain": {
+      "expected_status": "completed",
+      "expected_result_rows": {
+        "exact_count": 13,
+        "required_merchants": ["IRCTC", "Zomato", "Skyline Homes", "Acme Tech"],
+        "required_amounts_paise": [150000, 420000, 2000000, 10000000]
+      },
+      "required_terms_ci": ["EXPENSE", "INCOME", "REFUND", "2026-12-17"]
+    },
+    "ho-mi-budget-and-groceries": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "food_budget_over", "amounts_paise": [600000, 750000], "terms_ci": ["over"]},
+        {"name": "groceries_dec", "amounts_paise": [500000], "terms_ci": ["groceries"]}
+      ]
+    },
+    "ho-mi-recurring-and-remaining": {
+      "expected_status": "completed",
+      "expected_recurring_facts": {
+        "merchant": "Skyline Homes",
+        "amount_paise": 2000000,
+        "frequency": "monthly",
+        "occurrence_count": 2,
+        "observed_start": "2026-11-02",
+        "observed_end": "2026-12-02",
+        "estimated_next_date": "2027-01-02",
+        "estimated_next_range": "2026-12-31 to 2027-01-04",
+        "confidence_label": "low",
+        "forbid_ungrounded_forecast": true,
+        "require_uncertainty_notice": true
+      },
+      "required_components": [
+        {"name": "recurring", "amounts_paise": [2000000], "terms_ci": ["recurring", "Skyline Homes", "monthly", "2027-01-02", "low"]},
+        {"name": "remaining_budget", "amounts_paise": [600000, 750000, -150000], "terms_ci": ["remaining"]}
+      ]
+    },
+    "ho-mi-unusual-and-total": {
+      "expected_status": "completed",
+      "required_components": [
+        {"name": "dec_net_total", "amounts_paise": [4000000, 10000000, 6000000]},
+        {"name": "unusual", "terms_ci": ["evaluated", "insufficient", "robust_median_mad_and_iqr", "review"]}
+      ]
+    },
+    "ho-write-rupees-word": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "645", "category_slug": "entertainment", "tx_type": "expense"}},
+      "required_terms_ci": ["645", "entertainment"]
+    },
+    "ho-write-decimal-paise": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["transactions__add_transaction"], "required_equals": {"amount_inr": "99.99", "category_slug": "food", "tx_type": "expense"}},
+      "required_terms_ci": ["99.99", "food"]
+    },
+    "ho-write-budget-healthcare": {
+      "expected_status": "approval_required",
+      "requires_approval": true,
+      "semantic_args": {"target_tools": ["budgets__create_budget"], "required_equals": {"limit_inr": "3500", "category_slug": "healthcare"}},
+      "required_terms_ci": ["3,500", "healthcare"]
+    },
+    "ho-clarify-no-amount-travel": {"expected_status": "clarification_needed", "required_terms_ci": ["amount"]},
+    "ho-clarify-negative-amount": {"expected_status": "clarification_needed", "required_terms_ci": ["positive"]}
+  }
+}

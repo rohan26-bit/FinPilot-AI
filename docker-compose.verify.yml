@@ -1,0 +1,292 @@
+# Disposable isolated verification stack (multi-worker backend + Redis + private MCP servers).
+# Safe for migration tests, concurrency checks, backup/restore drills, and containerized Playwright E2E.
+name: finpilot-verify
+
+x-mcp-verify-common: &mcp-verify-common
+  image: finpilot-ai-backend:level3d
+  build:
+    context: .
+    dockerfile: Dockerfile.backend
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m
+  networks:
+    - verify_data_net
+    - verify_mcp_net
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finpilot_verify
+      POSTGRES_USER: finpilot_admin
+      POSTGRES_PASSWORD: ${VERIFY_ADMIN_PW:-verify_admin_only_local_pass}
+      POSTGRES_TEST_DB: ""
+      POSTGRES_HOST_USER: finpilot_host
+      POSTGRES_HOST_PASSWORD: ${VERIFY_HOST_PW:-verify_host_only_local_pass}
+      POSTGRES_SERVER_USER: finpilot_server
+      POSTGRES_SERVER_PASSWORD: ${VERIFY_SERVER_PW:-verify_server_only_local_pass}
+      POSTGRES_TX_SERVER_USER: finpilot_tx_server
+      POSTGRES_TX_SERVER_PASSWORD: ${VERIFY_TX_PW:-verify_tx_only_local_pass}
+      POSTGRES_BUDGET_SERVER_USER: finpilot_budget_server
+      POSTGRES_BUDGET_SERVER_PASSWORD: ${VERIFY_BUDGET_PW:-verify_budget_only_local_pass}
+      POSTGRES_ANALYTICS_SERVER_USER: finpilot_analytics_server
+      POSTGRES_ANALYTICS_SERVER_PASSWORD: ${VERIFY_ANALYTICS_PW:-verify_analytics_only_local_pass}
+    # Strictly internal on verify_data_net (accessed by containers or docker compose exec).
+    volumes:
+      - finpilot_verify_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - verify_data_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finpilot_admin -d finpilot_verify"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+      start_period: 8s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    # Strictly internal on verify_data_net (zero host port exposure).
+    volumes:
+      - finpilot_verify_redisdata:/data
+    networks:
+      - verify_data_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 4s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: finpilot-ai-backend:level3d
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["sh", "-c", "alembic upgrade head && python scripts/seed_system_categories.py"]
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      ALEMBIC_DATABASE_URL: postgresql+psycopg://finpilot_admin:${VERIFY_ADMIN_PW:-verify_admin_only_local_pass}@postgres:5432/finpilot_verify
+      POSTGRES_HOST_USER: finpilot_host
+      POSTGRES_HOST_PASSWORD: ${VERIFY_HOST_PW:-verify_host_only_local_pass}
+      POSTGRES_SERVER_USER: finpilot_server
+      POSTGRES_SERVER_PASSWORD: ${VERIFY_SERVER_PW:-verify_server_only_local_pass}
+      POSTGRES_TX_SERVER_USER: finpilot_tx_server
+      POSTGRES_TX_SERVER_PASSWORD: ${VERIFY_TX_PW:-verify_tx_only_local_pass}
+      POSTGRES_BUDGET_SERVER_USER: finpilot_budget_server
+      POSTGRES_BUDGET_SERVER_PASSWORD: ${VERIFY_BUDGET_PW:-verify_budget_only_local_pass}
+      POSTGRES_ANALYTICS_SERVER_USER: finpilot_analytics_server
+      POSTGRES_ANALYTICS_SERVER_PASSWORD: ${VERIFY_ANALYTICS_PW:-verify_analytics_only_local_pass}
+    networks:
+      - verify_data_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  mcp-transactions:
+    <<: *mcp-verify-common
+    command: ["python", "-m", "servers.transactions"]
+    environment:
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8101"
+      MCP_RESOURCE_HOST: mcp-transactions
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-transactions,backend,127.0.0.1,localhost
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${VERIFY_MCP_SECRET:-verify-only-mcp-identity-secret-min-32-chars}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: finpilot_verify
+      POSTGRES_SERVER_USER: finpilot_tx_server
+      POSTGRES_SERVER_PASSWORD: ${VERIFY_TX_PW:-verify_tx_only_local_pass}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8101/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 8s
+
+  mcp-budgets:
+    <<: *mcp-verify-common
+    command: ["python", "-m", "servers.budgets"]
+    environment:
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8102"
+      MCP_RESOURCE_HOST: mcp-budgets
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-budgets,backend,127.0.0.1,localhost
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${VERIFY_MCP_SECRET:-verify-only-mcp-identity-secret-min-32-chars}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: finpilot_verify
+      POSTGRES_SERVER_USER: finpilot_budget_server
+      POSTGRES_SERVER_PASSWORD: ${VERIFY_BUDGET_PW:-verify_budget_only_local_pass}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8102/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 8s
+
+  mcp-analytics:
+    <<: *mcp-verify-common
+    command: ["python", "-m", "servers.analytics"]
+    environment:
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8103"
+      MCP_RESOURCE_HOST: mcp-analytics
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-analytics,backend,127.0.0.1,localhost
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${VERIFY_MCP_SECRET:-verify-only-mcp-identity-secret-min-32-chars}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: finpilot_verify
+      POSTGRES_SERVER_USER: finpilot_analytics_server
+      POSTGRES_SERVER_PASSWORD: ${VERIFY_ANALYTICS_PW:-verify_analytics_only_local_pass}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8103/healthz"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+      start_period: 8s
+
+  backend:
+    image: finpilot-ai-backend:level3d
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_ENV: development
+      DEBUG: "false"
+      HOST_BIND: "0.0.0.0"
+      BACKEND_PORT: "8000"
+      BACKEND_WORKERS: "2"
+      FRONTEND_ORIGIN: http://127.0.0.1:5175
+      ALLOWED_ORIGINS: http://127.0.0.1:5175,http://localhost:5175
+      ALLOWED_HOSTS: 127.0.0.1,localhost,backend
+      TRUSTED_PROXY_HEADERS: "true"
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: lax
+      OPS_DIAGNOSTICS_ENABLED: "true"
+      OPS_ALLOW_PRIVATE_CLIENTS: "true"
+      OPS_DIAGNOSTICS_TOKEN: ${VERIFY_OPS_TOKEN:-verify-ops-token-min-24chars-safe}
+      SESSION_SECRET: ${VERIFY_SESSION_SECRET:-verify-only-session-secret-min-32-chars}
+      MCP_IDENTITY_SECRET: ${VERIFY_MCP_SECRET:-verify-only-mcp-identity-secret-min-32-chars}
+      APPROVAL_SECRET: ${VERIFY_APPROVAL_SECRET:-verify-only-approval-secret-min-32-chars}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: finpilot_verify
+      POSTGRES_HOST_USER: finpilot_host
+      POSTGRES_HOST_PASSWORD: ${VERIFY_HOST_PW:-verify_host_only_local_pass}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_KEY_PREFIX: "finpilot:verify:"
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: llama3.2:3b
+      OLLAMA_NUM_CTX: "3072"
+      OLLAMA_TIMEOUT_SECONDS: "35"
+      ASSISTANT_REQUEST_TIMEOUT_SECONDS: "45"
+      MCP_TRANSPORT_MODE: streamable_http
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-transactions,mcp-budgets,mcp-analytics,backend,127.0.0.1,localhost
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_HOST_ORIGIN: http://backend:8000
+      MCP_TRANSACTIONS_URL: http://mcp-transactions:8101/mcp
+      MCP_BUDGETS_URL: http://mcp-budgets:8102/mcp
+      MCP_ANALYTICS_URL: http://mcp-analytics:8103/mcp
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:8002:8000"
+    networks:
+      - verify_data_net
+      - verify_mcp_net
+      - verify_edge_net
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mcp-transactions:
+        condition: service_healthy
+      mcp-budgets:
+        condition: service_healthy
+      mcp-analytics:
+        condition: service_healthy
+
+  frontend:
+    image: finpilot-ai-frontend:level3d
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+      - /var/cache/nginx:size=32m
+      - /var/run:size=8m
+    ports:
+      - "127.0.0.1:5175:8080"
+    networks:
+      - verify_edge_net
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  verify_data_net:
+    internal: true
+  verify_mcp_net:
+    internal: true
+  verify_edge_net:
+    driver: bridge
+
+volumes:
+  finpilot_verify_pgdata:
+    name: finpilot_verify_pgdata
+  finpilot_verify_redisdata:
+    name: finpilot_verify_redisdata

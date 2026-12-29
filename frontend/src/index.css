@@ -1,0 +1,72 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --fp-bg: #F8FAFC;
+  --fp-surface: #FFFFFF;
+  --fp-surface-muted: #F1F5F9;
+  --fp-text: #0F172A;
+  --fp-text-muted: #64748B;
+  --fp-border: #E2E8F0;
+  --fp-primary: #0F172A;
+  --fp-emerald: #059669;
+  --fp-teal: #0F766E;
+  --fp-warning: #D97706;
+  --fp-danger: #DC2626;
+  --fp-chart-grid: #E2E8F0;
+  --fp-chart-axis: #64748B;
+  --fp-tooltip-bg: #FFFFFF;
+}
+
+.dark {
+  --fp-bg: #0B1120;
+  --fp-surface: #111827;
+  --fp-surface-muted: #1E293B;
+  --fp-text: #F1F5F9;
+  --fp-text-muted: #94A3B8;
+  --fp-border: #273449;
+  --fp-primary: #F8FAFC;
+  --fp-emerald: #10B981;
+  --fp-teal: #14B8A6;
+  --fp-warning: #F59E0B;
+  --fp-danger: #EF4444;
+  --fp-chart-grid: #273449;
+  --fp-chart-axis: #94A3B8;
+  --fp-tooltip-bg: #1E293B;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--fp-bg);
+    color: var(--fp-text);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fp-emerald);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,60 @@
+# Multi-stage production-oriented Python image for FinPilot AI Backend, Migrations, and MCP Servers
+FROM python:3.11-slim AS builder
+
+ENV PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.linux.txt ./
+RUN python -m venv /opt/venv \
+    && /opt/venv/bin/pip install --upgrade pip \
+    && /opt/venv/bin/pip install -r requirements.linux.txt
+
+
+FROM python:3.11-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONPATH=/app \
+    PYTHON_EXECUTABLE=/opt/venv/bin/python \
+    HOME=/home/finpilot \
+    MPLCONFIGDIR=/tmp/mpl
+
+# Minimal OS libraries required by psycopg / rapidocr-onnxruntime / opencv / tzdata
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libglib2.0-0 \
+        libgl1 \
+        libgomp1 \
+        libpq5 \
+        tzdata \
+        curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 finpilot \
+    && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin finpilot
+
+WORKDIR /app
+
+COPY --from=builder /opt/venv /opt/venv
+COPY --chown=finpilot:finpilot backend ./backend
+COPY --chown=finpilot:finpilot servers ./servers
+COPY --chown=finpilot:finpilot shared ./shared
+COPY --chown=finpilot:finpilot database ./database
+COPY --chown=finpilot:finpilot scripts ./scripts
+COPY --chown=finpilot:finpilot alembic.ini pyproject.toml ./
+
+USER finpilot:finpilot
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+    CMD curl -fsS http://127.0.0.1:8000/api/health/live || exit 1
+
+CMD ["sh", "-c", "exec uvicorn backend.app.api.main:app --host 0.0.0.0 --port ${BACKEND_PORT:-8000} --workers ${BACKEND_WORKERS:-1} --no-access-log --timeout-graceful-shutdown 15"]

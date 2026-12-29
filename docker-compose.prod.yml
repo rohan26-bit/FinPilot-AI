@@ -1,0 +1,296 @@
+# Production-oriented hardened Docker Compose configuration.
+# Zero fallback secrets: MUST supply a real .env.prod file (see .env.prod.example).
+# Terminate TLS at an upstream load balancer or Caddy/Traefik forwarding X-Forwarded-Proto: https.
+name: finpilot-prod
+
+x-prod-hardening: &prod-hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB required}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?POSTGRES_ADMIN_USER required}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD required}
+      POSTGRES_TEST_DB: ""
+      POSTGRES_HOST_USER: ${POSTGRES_HOST_USER:-finpilot_host}
+      POSTGRES_HOST_PASSWORD: ${POSTGRES_HOST_PASSWORD:?POSTGRES_HOST_PASSWORD required}
+      POSTGRES_SERVER_USER: ${POSTGRES_SERVER_USER:-finpilot_server}
+      POSTGRES_SERVER_PASSWORD: ${POSTGRES_SERVER_PASSWORD:?POSTGRES_SERVER_PASSWORD required}
+      POSTGRES_TX_SERVER_USER: ${POSTGRES_TX_SERVER_USER:-finpilot_tx_server}
+      POSTGRES_TX_SERVER_PASSWORD: ${POSTGRES_TX_SERVER_PASSWORD:?POSTGRES_TX_SERVER_PASSWORD required}
+      POSTGRES_BUDGET_SERVER_USER: ${POSTGRES_BUDGET_SERVER_USER:-finpilot_budget_server}
+      POSTGRES_BUDGET_SERVER_PASSWORD: ${POSTGRES_BUDGET_SERVER_PASSWORD:?POSTGRES_BUDGET_SERVER_PASSWORD required}
+      POSTGRES_ANALYTICS_SERVER_USER: ${POSTGRES_ANALYTICS_SERVER_USER:-finpilot_analytics_server}
+      POSTGRES_ANALYTICS_SERVER_PASSWORD: ${POSTGRES_ANALYTICS_SERVER_PASSWORD:?POSTGRES_ANALYTICS_SERVER_PASSWORD required}
+    volumes:
+      - finpilot_prod_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - prod_data_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD required}", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD required}
+    volumes:
+      - finpilot_prod_redisdata:/data
+    networks:
+      - prod_data_net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --no-auth-warning ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["sh", "-c", "alembic upgrade head && python scripts/seed_system_categories.py"]
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      ALEMBIC_DATABASE_URL: postgresql+psycopg://${POSTGRES_ADMIN_USER:?required}:${POSTGRES_ADMIN_PASSWORD:?required}@postgres:5432/${POSTGRES_DB:?required}
+      POSTGRES_HOST_USER: ${POSTGRES_HOST_USER:-finpilot_host}
+      POSTGRES_HOST_PASSWORD: ${POSTGRES_HOST_PASSWORD:?required}
+      POSTGRES_SERVER_USER: ${POSTGRES_SERVER_USER:-finpilot_server}
+      POSTGRES_SERVER_PASSWORD: ${POSTGRES_SERVER_PASSWORD:?required}
+      POSTGRES_TX_SERVER_USER: ${POSTGRES_TX_SERVER_USER:-finpilot_tx_server}
+      POSTGRES_TX_SERVER_PASSWORD: ${POSTGRES_TX_SERVER_PASSWORD:?required}
+      POSTGRES_BUDGET_SERVER_USER: ${POSTGRES_BUDGET_SERVER_USER:-finpilot_budget_server}
+      POSTGRES_BUDGET_SERVER_PASSWORD: ${POSTGRES_BUDGET_SERVER_PASSWORD:?required}
+      POSTGRES_ANALYTICS_SERVER_USER: ${POSTGRES_ANALYTICS_SERVER_USER:-finpilot_analytics_server}
+      POSTGRES_ANALYTICS_SERVER_PASSWORD: ${POSTGRES_ANALYTICS_SERVER_PASSWORD:?required}
+    networks:
+      - prod_data_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  mcp-transactions:
+    <<: *prod-hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["python", "-m", "servers.transactions"]
+    environment:
+      APP_ENV: production
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8101"
+      MCP_RESOURCE_HOST: mcp-transactions
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-transactions,backend
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${MCP_IDENTITY_SECRET:?required}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_SERVER_USER: ${POSTGRES_TX_SERVER_USER:-finpilot_tx_server}
+      POSTGRES_SERVER_PASSWORD: ${POSTGRES_TX_SERVER_PASSWORD:?required}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    networks:
+      - prod_data_net
+      - prod_mcp_net
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8101/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  mcp-budgets:
+    <<: *prod-hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["python", "-m", "servers.budgets"]
+    environment:
+      APP_ENV: production
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8102"
+      MCP_RESOURCE_HOST: mcp-budgets
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-budgets,backend
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${MCP_IDENTITY_SECRET:?required}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_SERVER_USER: ${POSTGRES_BUDGET_SERVER_USER:-finpilot_budget_server}
+      POSTGRES_SERVER_PASSWORD: ${POSTGRES_BUDGET_SERVER_PASSWORD:?required}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    networks:
+      - prod_data_net
+      - prod_mcp_net
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8102/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  mcp-analytics:
+    <<: *prod-hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["python", "-m", "servers.analytics"]
+    environment:
+      APP_ENV: production
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8103"
+      MCP_RESOURCE_HOST: mcp-analytics
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-analytics,backend
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${MCP_IDENTITY_SECRET:?required}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_SERVER_USER: ${POSTGRES_ANALYTICS_SERVER_USER:-finpilot_analytics_server}
+      POSTGRES_SERVER_PASSWORD: ${POSTGRES_ANALYTICS_SERVER_PASSWORD:?required}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    networks:
+      - prod_data_net
+      - prod_mcp_net
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8103/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    <<: *prod-hardening
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    tmpfs:
+      - /tmp:size=128m
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      HOST_BIND: "0.0.0.0"
+      BACKEND_PORT: "8000"
+      BACKEND_WORKERS: ${BACKEND_WORKERS:-2}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?FRONTEND_ORIGIN required}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?ALLOWED_ORIGINS required}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?ALLOWED_HOSTS required}
+      TRUSTED_PROXY_HEADERS: "true"
+      COOKIE_SECURE: "true"
+      COOKIE_SAMESITE: strict
+      OPS_DIAGNOSTICS_ENABLED: ${OPS_DIAGNOSTICS_ENABLED:-false}
+      OPS_ALLOW_PRIVATE_CLIENTS: "true"
+      OPS_DIAGNOSTICS_TOKEN: ${OPS_DIAGNOSTICS_TOKEN:-}
+      SESSION_SECRET: ${SESSION_SECRET:?required}
+      MCP_IDENTITY_SECRET: ${MCP_IDENTITY_SECRET:?required}
+      APPROVAL_SECRET: ${APPROVAL_SECRET:?required}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_HOST_USER: ${POSTGRES_HOST_USER:-finpilot_host}
+      POSTGRES_HOST_PASSWORD: ${POSTGRES_HOST_PASSWORD:?required}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?required}@redis:6379/0
+      REDIS_KEY_PREFIX: "finpilot:prod:"
+      REDIS_REQUIRED_IN_PRODUCTION: "true"
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      OLLAMA_NUM_CTX: "3072"
+      OLLAMA_TIMEOUT_SECONDS: "35"
+      ASSISTANT_REQUEST_TIMEOUT_SECONDS: "45"
+      MCP_TRANSPORT_MODE: streamable_http
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-transactions,mcp-budgets,mcp-analytics,backend
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_HOST_ORIGIN: http://backend:8000
+      MCP_TRANSACTIONS_URL: http://mcp-transactions:8101/mcp
+      MCP_BUDGETS_URL: http://mcp-budgets:8102/mcp
+      MCP_ANALYTICS_URL: http://mcp-analytics:8103/mcp
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    networks:
+      - prod_data_net
+      - prod_mcp_net
+      - prod_edge_net
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mcp-transactions:
+        condition: service_healthy
+      mcp-budgets:
+        condition: service_healthy
+      mcp-analytics:
+        condition: service_healthy
+
+  frontend:
+    <<: *prod-hardening
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    tmpfs:
+      - /tmp:size=32m
+      - /var/cache/nginx:size=32m
+      - /var/run:size=8m
+    ports:
+      - "${EDGE_BIND:-127.0.0.1}:${EDGE_PORT:-8443}:8080"
+    networks:
+      - prod_edge_net
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  prod_data_net:
+    internal: true
+  prod_mcp_net:
+    internal: true
+  prod_edge_net:
+    driver: bridge
+
+volumes:
+  finpilot_prod_pgdata:
+    name: finpilot_prod_pgdata
+  finpilot_prod_redisdata:
+    name: finpilot_prod_redisdata

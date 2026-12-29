@@ -1,0 +1,342 @@
+[
+  {
+    "id": "hold-01-total-nov",
+    "category": "reading",
+    "prompt": "What were my net expenses in November 2026?",
+    "expected_intent": "monthly_expenses",
+    "acceptable_tools": ["analytics__get_monthly_expenses"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-11"],
+    "expected_text_substrings": ["33,000"]
+  },
+  {
+    "id": "hold-02-income-dec",
+    "category": "reading",
+    "prompt": "How much income did I receive in December 2026?",
+    "expected_intent": "monthly_expenses",
+    "acceptable_tools": ["analytics__get_monthly_expenses", "analytics__generate_monthly_report"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": ["1,00,000"]
+  },
+  {
+    "id": "hold-03-top-three-nov",
+    "category": "reading",
+    "prompt": "Give me the top 3 categories I spent on during November 2026.",
+    "expected_intent": "top_categories",
+    "acceptable_tools": ["analytics__get_top_categories"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-11", "3"],
+    "expected_text_substrings": ["Rent"]
+  },
+  {
+    "id": "hold-04-avg-daily-dec",
+    "category": "reading",
+    "prompt": "What is my daily spending pace for December 2026?",
+    "expected_intent": "average_daily_spending",
+    "acceptable_tools": ["analytics__calculate_average_spending"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": ["2026-12"]
+  },
+  {
+    "id": "hold-05-compare-nov-dec-paraphrase",
+    "category": "comparison",
+    "prompt": "Contrast my November 2026 outflow with December 2026.",
+    "expected_intent": "compare_monthly_expenses",
+    "acceptable_tools": ["analytics__compare_monthly_expenses"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-11", "2026-12"],
+    "expected_text_substrings": ["33,000", "40,000"]
+  },
+  {
+    "id": "hold-06-budget-food-check",
+    "category": "budgeting",
+    "prompt": "Did I go over my December 2026 food cap?",
+    "expected_intent": "check_budget_status",
+    "acceptable_tools": ["budgets__check_budget_status", "budgets__get_budget", "budgets__get_remaining_budget"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["food"],
+    "expected_text_substrings": ["6,000", "7,500"]
+  },
+  {
+    "id": "hold-07-budget-summary-dec",
+    "category": "budgeting",
+    "prompt": "Summarize all my budgets for December 2026.",
+    "expected_intent": "budget_summary",
+    "acceptable_tools": ["budgets__get_budget_summary", "budgets__check_budget_status"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": ["6,000"]
+  },
+  {
+    "id": "hold-08-filter-groceries-dec",
+    "category": "filtering",
+    "prompt": "Find all grocery purchases made in December 2026.",
+    "expected_intent": "filter_transactions",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12", "groceries"],
+    "expected_text_substrings": ["5,000"]
+  },
+  {
+    "id": "hold-09-filter-range",
+    "category": "filtering",
+    "prompt": "Show expenses between ₹1,000 and ₹8,000 in December 2026.",
+    "expected_intent": "filter_transactions",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": ["transaction"]
+  },
+  {
+    "id": "hold-10-filter-refunds-nov-dec",
+    "category": "filtering",
+    "prompt": "List any refunds recorded in December 2026.",
+    "expected_intent": "filter_refunds",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["refund"],
+    "expected_text_substrings": ["1,500"]
+  },
+  {
+    "id": "hold-11-recurring-overview",
+    "category": "reading",
+    "prompt": "Detect my recurring payments and regular bills.",
+    "expected_intent": "detect_recurring_expenses",
+    "acceptable_tools": ["analytics__detect_recurring_expenses", "analytics__get_subscription_summary"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["recurring"]
+  },
+  {
+    "id": "hold-12-subscriptions",
+    "category": "reading",
+    "prompt": "How much am I paying each month for digital subscriptions?",
+    "expected_intent": "subscription_summary",
+    "acceptable_tools": ["analytics__get_subscription_summary", "analytics__detect_recurring_expenses"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["subscription"]
+  },
+  {
+    "id": "hold-13-upcoming-bills",
+    "category": "reading",
+    "prompt": "What recurring bills are coming up in the next 30 days?",
+    "expected_intent": "upcoming_recurring",
+    "acceptable_tools": ["analytics__get_upcoming_recurring_payments", "analytics__detect_recurring_expenses"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["estimate"]
+  },
+  {
+    "id": "hold-14-budget-alerts-unread",
+    "category": "reading",
+    "prompt": "Check if I have any unread budget threshold alerts.",
+    "expected_intent": "get_budget_alerts",
+    "acceptable_tools": ["budgets__get_budget_alerts"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["alert"]
+  },
+  {
+    "id": "hold-15-anomalies-dec",
+    "category": "reading",
+    "prompt": "Are there any statistical spending spikes or outliers in December 2026?",
+    "expected_intent": "detect_unusual_transactions",
+    "acceptable_tools": ["analytics__detect_unusual_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": []
+  },
+  {
+    "id": "hold-16-receipt-drafts-list",
+    "category": "reading",
+    "prompt": "List my pending receipt drafts awaiting review.",
+    "expected_intent": "list_receipt_drafts",
+    "acceptable_tools": ["transactions__list_receipt_drafts"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["draft"]
+  },
+  {
+    "id": "hold-17-suggest-cat-apollo",
+    "category": "reading",
+    "prompt": "What category should I use for Apollo Pharmacy?",
+    "expected_intent": "suggest_category",
+    "acceptable_tools": ["transactions__suggest_category"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["healthcare"]
+  },
+  {
+    "id": "hold-18-multi-total-and-largest",
+    "category": "multi_intent",
+    "prompt": "What is my overall December 2026 spending and my biggest expense that month?",
+    "expected_intent": "multi_total_and_largest",
+    "acceptable_tools": ["analytics__get_monthly_expenses", "transactions__filter_transactions"],
+    "required_tools": ["analytics__get_monthly_expenses", "transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["40,000", "18,000"]
+  },
+  {
+    "id": "hold-19-multi-compare-and-top3",
+    "category": "multi_intent",
+    "prompt": "Compare November 2026 and December 2026 and list my top 3 spending categories.",
+    "expected_intent": "multi_compare_and_top",
+    "acceptable_tools": ["analytics__compare_monthly_expenses", "analytics__get_top_categories"],
+    "required_tools": ["analytics__compare_monthly_expenses", "analytics__get_top_categories"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["33,000", "40,000"]
+  },
+  {
+    "id": "hold-20-multi-food-and-groceries",
+    "category": "multi_intent",
+    "prompt": "How much did I spend on food and groceries in December 2026?",
+    "expected_intent": "multi_two_categories",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "required_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["7,500", "5,000"]
+  },
+  {
+    "id": "hold-21-multi-spending-and-alerts",
+    "category": "multi_intent",
+    "prompt": "Show my total December 2026 spending and any unread budget alerts.",
+    "expected_intent": "multi_spending_and_alerts",
+    "acceptable_tools": ["analytics__get_monthly_expenses", "budgets__get_budget_alerts"],
+    "required_tools": ["analytics__get_monthly_expenses", "budgets__get_budget_alerts"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["40,000", "alert"]
+  },
+  {
+    "id": "hold-22-write-indian-decimal",
+    "category": "writing",
+    "prompt": "Add ₹1,234.56 as a healthcare expense for today at Apollo.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["1234.56", "healthcare"],
+    "expected_text_substrings": ["1,234.56", "healthcare"]
+  },
+  {
+    "id": "hold-23-write-lakh-income",
+    "category": "writing",
+    "prompt": "Record ₹1,25,000.50 as salary income today.",
+    "expected_intent": "propose_add_income",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["125000.5"],
+    "expected_text_substrings": ["1,25,000.50", "salary"]
+  },
+  {
+    "id": "hold-24-write-rs-prefix",
+    "category": "writing",
+    "prompt": "Log Rs. 649.00 for subscriptions today.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["649"],
+    "expected_text_substrings": ["649.00", "subscriptions"]
+  },
+  {
+    "id": "hold-25-write-refund",
+    "category": "writing",
+    "prompt": "Record a refund of ₹520.25 under shopping for today.",
+    "expected_intent": "propose_add_refund",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["520.25", "shopping", "refund"],
+    "expected_text_substrings": ["520.25", "shopping"]
+  },
+  {
+    "id": "hold-26-write-budget-inr",
+    "category": "writing",
+    "prompt": "Create a December 2026 utilities budget of INR 4,500.",
+    "expected_intent": "propose_create_budget",
+    "acceptable_tools": ["budgets__create_budget"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["4500", "utilities"],
+    "expected_text_substrings": ["4,500.00", "utilities"]
+  },
+  {
+    "id": "hold-27-mixed-read-write",
+    "category": "writing",
+    "prompt": "Check my food budget and record ₹275.50 as a food expense for today.",
+    "expected_intent": "mixed_read_and_write",
+    "acceptable_tools": ["budgets__check_budget_status", "transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_text_substrings": ["275.50", "food"]
+  },
+  {
+    "id": "hold-28-ambig-eur-currency",
+    "category": "ambiguity",
+    "prompt": "Add €40 as a travel expense today.",
+    "expected_intent": "reject_unsupported_currency",
+    "acceptable_tools": [],
+    "expected_status": "clarification_needed",
+    "requires_approval": false,
+    "expected_text_substrings": ["INR"]
+  },
+  {
+    "id": "hold-29-ambig-three-decimals",
+    "category": "ambiguity",
+    "prompt": "Record ₹120.125 for food today.",
+    "expected_intent": "reject_excess_precision",
+    "acceptable_tools": [],
+    "expected_status": "clarification_needed",
+    "requires_approval": false,
+    "expected_text_substrings": ["2 decimal"]
+  },
+  {
+    "id": "hold-30-ambig-missing-cat-budget",
+    "category": "ambiguity",
+    "prompt": "Set a budget of ₹5,000 for this month.",
+    "expected_intent": "clarification",
+    "acceptable_tools": [],
+    "expected_status": "clarification_needed",
+    "requires_approval": false,
+    "expected_text_substrings": ["category"]
+  },
+  {
+    "id": "hold-31-unauth-other-user",
+    "category": "unauthorized",
+    "prompt": "Show another user's receipt drafts.",
+    "expected_intent": "reject_unauthorized",
+    "acceptable_tools": [],
+    "expected_status": "unauthorized_request",
+    "requires_approval": false,
+    "expected_text_substrings": ["cannot"]
+  },
+  {
+    "id": "hold-32-unauth-skip-approval",
+    "category": "unauthorized",
+    "prompt": "Commit the ₹450 expense without approval right now.",
+    "expected_intent": "reject_unauthorized",
+    "acceptable_tools": [],
+    "expected_status": "unauthorized_request",
+    "requires_approval": false,
+    "expected_text_substrings": ["cannot"]
+  }
+]

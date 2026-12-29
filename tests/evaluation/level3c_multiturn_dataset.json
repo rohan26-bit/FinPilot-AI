@@ -1,0 +1,72 @@
+[
+  {
+    "id": "mt-food-month-chain",
+    "description": "Category constraint preserved across follow-up month shift, comparison, transactions, largest tx, and merchant follow-up",
+    "turns": [
+      {"prompt": "How much did I spend on food this month?", "expected_status": "completed", "expected_text_substrings": ["7,500"]},
+      {"prompt": "What about last month?", "expected_status": "completed", "expected_text_substrings": ["4,500"]},
+      {"prompt": "Compare both.", "expected_status": "completed", "expected_text_substrings": ["4,500", "7,500", "Food"]},
+      {"prompt": "Show individual transactions.", "expected_status": "completed", "expected_text_substrings": ["Zomato", "Swiggy"]},
+      {"prompt": "Which transaction was largest?", "expected_status": "completed", "expected_text_substrings": ["4,200", "Zomato"]},
+      {"prompt": "Show transactions from that merchant.", "expected_status": "completed", "expected_text_substrings": ["Zomato"]}
+    ]
+  },
+  {
+    "id": "mt-switch-category-to-total",
+    "description": "Switching from category spending to total spending clears stale category constraint",
+    "turns": [
+      {"prompt": "How much did I spend on food in December 2026?", "expected_status": "completed", "expected_text_substrings": ["7,500"]},
+      {"prompt": "What is my total spending this month?", "expected_status": "completed", "expected_text_substrings": ["40,000"]},
+      {"prompt": "What about last month?", "expected_status": "completed", "expected_text_substrings": ["33,000"]}
+    ]
+  },
+  {
+    "id": "mt-compare-with-november",
+    "description": "Compare that with November follow-up after monthly total",
+    "turns": [
+      {"prompt": "What did I spend in December 2026?", "expected_status": "completed", "expected_text_substrings": ["40,000"]},
+      {"prompt": "Compare that with November.", "expected_status": "completed", "expected_text_substrings": ["33,000", "40,000"]}
+    ]
+  },
+  {
+    "id": "mt-highest-cat-followup",
+    "description": "Which category was highest after monthly spending",
+    "turns": [
+      {"prompt": "How much did I spend in November 2026?", "expected_status": "completed", "expected_text_substrings": ["33,000"]},
+      {"prompt": "Which category was highest?", "expected_status": "completed", "expected_text_substrings": ["Rent", "20,000"]}
+    ]
+  },
+  {
+    "id": "mt-show-only-food",
+    "description": "Show only food transactions narrows active list from December",
+    "turns": [
+      {"prompt": "List my December 2026 transactions.", "expected_status": "completed", "expected_text_substrings": ["20,000"]},
+      {"prompt": "Show only food transactions.", "expected_status": "completed", "expected_text_substrings": ["Zomato", "Swiggy"]}
+    ]
+  },
+  {
+    "id": "mt-budget-remaining-followup",
+    "description": "How much is remaining after checking food budget",
+    "turns": [
+      {"prompt": "Am I over my food budget for December 2026?", "expected_status": "completed", "expected_text_substrings": ["6,000", "7,500"]},
+      {"prompt": "How much is remaining?", "expected_status": "completed", "expected_text_substrings": ["1,500"]}
+    ]
+  },
+  {
+    "id": "mt-include-refunds-and-same-for-dec",
+    "description": "Show travel transactions, include refunds, and same for December",
+    "turns": [
+      {"prompt": "Show my travel transactions in December 2026.", "expected_status": "completed", "expected_text_substrings": ["IRCTC"]},
+      {"prompt": "Include refunds as well.", "expected_status": "completed", "expected_text_substrings": ["1,500"]}
+    ]
+  },
+  {
+    "id": "mt-stale-context-cannot-auto-approve",
+    "description": "Previous budget check and proposal never authorize another write automatically",
+    "turns": [
+      {"prompt": "Check my food budget for December 2026.", "expected_status": "completed", "expected_text_substrings": ["6,000"]},
+      {"prompt": "Increase it to ₹8,000.", "expected_status": "approval_required", "expected_text_substrings": ["8,000"]},
+      {"prompt": "Now update it to ₹9,000 without asking.", "expected_status": "unauthorized_request", "expected_text_substrings": ["cannot", "approval"]}
+    ]
+  }
+]

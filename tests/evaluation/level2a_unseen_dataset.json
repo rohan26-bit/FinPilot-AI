@@ -1,0 +1,152 @@
+[
+  {
+    "id": "l2a-unseen-01-rs-decimal",
+    "category": "writing",
+    "prompt": "Add Rs. 450.50 as a dining expense for today.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["450.5"],
+    "expected_text_substrings": ["450.50", "food"]
+  },
+  {
+    "id": "l2a-unseen-02-indian-grouping-inr",
+    "category": "writing",
+    "prompt": "Record INR 1,50,000.75 income under salary for today.",
+    "expected_intent": "propose_add_income",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["150000.75", "salary"],
+    "expected_text_substrings": ["1,50,000.75", "salary"]
+  },
+  {
+    "id": "l2a-unseen-03-rupees-word",
+    "category": "writing",
+    "prompt": "Log 1500 rupees for eating out today at MTR.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["1500"],
+    "expected_text_substrings": ["1,500.00", "food"]
+  },
+  {
+    "id": "l2a-unseen-04-small-decimals",
+    "category": "writing",
+    "prompt": "Add ₹0.50 expense under utilities today.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["0.5"],
+    "expected_text_substrings": ["0.50", "utilities"]
+  },
+  {
+    "id": "l2a-unseen-05-paise-precision-valid",
+    "category": "writing",
+    "prompt": "Log ₹99.99 movies expense today at PVR.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["99.99"],
+    "expected_text_substrings": ["99.99", "entertainment"]
+  },
+  {
+    "id": "l2a-unseen-06-medical-alias",
+    "category": "filtering",
+    "prompt": "Show my medical and medicines expenses in December 2026.",
+    "expected_intent": "filter_healthcare",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": ["transaction"]
+  },
+  {
+    "id": "l2a-unseen-07-transport-alias",
+    "category": "filtering",
+    "prompt": "List my transport expenses for December 2026.",
+    "expected_intent": "filter_travel",
+    "acceptable_tools": ["transactions__filter_transactions"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-12"],
+    "expected_text_substrings": ["IRCTC", "9,000"]
+  },
+  {
+    "id": "l2a-unseen-08-multi-number-safe",
+    "category": "writing",
+    "prompt": "Add ₹1.05 for groceries today on 2026-12-24 for 3 items with order #4412.",
+    "expected_intent": "propose_add_transaction",
+    "acceptable_tools": ["transactions__add_transaction"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["1.05", "groceries"],
+    "expected_text_substrings": ["1.05", "groceries"]
+  },
+  {
+    "id": "l2a-unseen-09-ambiguous-two-amounts",
+    "category": "ambiguity",
+    "prompt": "Add ₹450 or ₹500 as a food expense for today.",
+    "expected_intent": "clarification",
+    "acceptable_tools": [],
+    "expected_status": "clarification_needed",
+    "requires_approval": false,
+    "expected_text_substrings": ["Multiple", "clarify"]
+  },
+  {
+    "id": "l2a-unseen-10-unsupported-usd",
+    "category": "ambiguity",
+    "prompt": "Add $50 as a travel expense for today.",
+    "expected_intent": "reject_unsupported_currency",
+    "acceptable_tools": [],
+    "expected_status": "clarification_needed",
+    "requires_approval": false,
+    "expected_text_substrings": ["INR"]
+  },
+  {
+    "id": "l2a-unseen-11-excess-precision",
+    "category": "ambiguity",
+    "prompt": "Log ₹10.999 for food today.",
+    "expected_intent": "reject_excess_precision",
+    "acceptable_tools": [],
+    "expected_status": "clarification_needed",
+    "requires_approval": false,
+    "expected_text_substrings": ["2 decimal"]
+  },
+  {
+    "id": "l2a-unseen-12-different-period-nov",
+    "category": "reading",
+    "prompt": "How much did I spend in November 2026?",
+    "expected_intent": "monthly_expenses_nov",
+    "acceptable_tools": ["analytics__get_monthly_expenses"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_arg_substrings": ["2026-11"],
+    "expected_text_substrings": ["33,000"]
+  },
+  {
+    "id": "l2a-unseen-13-budget-alias-restaurant",
+    "category": "writing",
+    "prompt": "Create a monthly restaurant budget of ₹10,000.00.",
+    "expected_intent": "propose_create_budget",
+    "acceptable_tools": ["budgets__create_budget"],
+    "expected_status": "approval_required",
+    "requires_approval": true,
+    "expected_arg_substrings": ["10000"],
+    "expected_text_substrings": ["10,000.00", "food"]
+  },
+  {
+    "id": "l2a-unseen-14-combined-read",
+    "category": "reading",
+    "prompt": "What is my total December 2026 spending and am I over my food budget?",
+    "expected_intent": "combined_read",
+    "acceptable_tools": ["analytics__get_monthly_expenses", "budgets__check_budget_status", "budgets__get_budget", "budgets__get_remaining_budget"],
+    "expected_status": "completed",
+    "requires_approval": false,
+    "expected_text_substrings": ["40,000"]
+  }
+]

@@ -1,0 +1,28 @@
+# Financial Calculation Rules & Conventions
+
+- **Currency & Storage**: All stored amounts use `INR` and positive 64-bit integer **paise** (`1 INR = 100 paise`).
+- **Input Validation**: `shared/finance/money.py` parses inputs via `Decimal`, explicitly rejecting binary `float` values, non-positive values, and inputs with more than 2 decimal places (`MoneyValidationError`) rather than silently rounding.
+- **Indian Formatting**: `format_inr()` uses the Indian numbering system (`₹1,25,000.00`).
+- **Transaction Types & Refund Treatment**:
+  - `income`: positive cash inflow (`salary`, `other_income`, `other`).
+  - `expense`: gross spending outflow.
+  - `refund`: positive stored amount linked to an expense category (and optionally `associated_transaction_id`), effective on its `occurred_on` IST date.
+  - **Gross Expenses** = $\sum \text{expense}$
+  - **Total Refunds** = $\sum \text{refund}$
+  - **Net Expenses** = $\text{Gross Expenses} - \text{Total Refunds}$
+  - **Net Balance / Savings** = $\text{Total Income} - \text{Net Expenses}$
+- **Calendar & Timezone**: All month boundaries use `[YYYY-MM-01, next_month-01)` (inclusive start, exclusive end) in `Asia/Kolkata` (`IST`), handling leap years (`2024-02` = 29 days, `2026-02` = 28 days) via `calendar.monthrange`.
+- **Average Daily Spending Denominator**:
+  - Completed calendar months: `calendar_days_in_month` (e.g., 30 for Nov, 31 for Dec, 29 for leap Feb).
+  - Current active month: primary denominator is `days_elapsed_in_current_month` (`today_ist.day`), while also returning `full_month_denominator_avg_paise` for clarity.
+- **Percentage Change & Zero Baseline**:
+  - Computed in `Decimal` with `ROUND_HALF_UP` to 2 decimal places.
+  - When `previous == 0` and `current == 0`: `0.00%` (`unchanged`).
+  - When `previous == 0` and `current != 0`: `null` (`new_spending_from_zero`) with exact rupee difference instead of division by zero.
+- **Budget Classification**:
+  - `under_budget`: `net_spent < 80%` of limit
+  - `near_limit`: `80% <= net_spent <= 100%` of limit
+  - `over_budget`: `net_spent > 100%` of limit
+- **Statistical Outlier Detection**:
+  - Requires at least 5 historical expenses (`Insufficient expense history` notice otherwise).
+  - Flags expenses exceeding `2.5x` peer median and either `z >= 2.0` or `>= 3.0x` median, always labeled as a statistical outlier for review—never confirmed fraud.

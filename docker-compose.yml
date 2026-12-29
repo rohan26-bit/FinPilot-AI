@@ -1,0 +1,31 @@
+name: finpilot-ai
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: finpilot-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-finpilot}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-finpilot_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-finpilot_admin_dev_pass}
+      POSTGRES_TEST_DB: ${POSTGRES_TEST_DB:-finpilot_test}
+      POSTGRES_HOST_USER: ${POSTGRES_HOST_USER:-finpilot_host}
+      POSTGRES_HOST_PASSWORD: ${POSTGRES_HOST_PASSWORD:-finpilot_host_dev_pass}
+      POSTGRES_SERVER_USER: ${POSTGRES_SERVER_USER:-finpilot_server}
+      POSTGRES_SERVER_PASSWORD: ${POSTGRES_SERVER_PASSWORD:-finpilot_server_dev_pass}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5439}:5432"
+    volumes:
+      - finpilot_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-finpilot_admin} -d ${POSTGRES_DB:-finpilot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  finpilot_pgdata:
+    name: finpilot_pgdata

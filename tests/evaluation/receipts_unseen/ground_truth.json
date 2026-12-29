@@ -1,0 +1,142 @@
+[
+  {
+    "id": "ux_01_blue_tokai",
+    "file": "files/ux_01_blue_tokai.png",
+    "bucket": "clean",
+    "expected_merchant": "BLUE TOKAI COFFEE",
+    "expected_date": "2026-12-08",
+    "expected_amount_paise": 30450,
+    "expected_category": "food",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_02_jiomart",
+    "file": "files/ux_02_jiomart.jpg",
+    "bucket": "clean",
+    "expected_merchant": "JIOMART GROCERIES",
+    "expected_date": "2026-12-04",
+    "expected_amount_paise": 54000,
+    "expected_category": "groceries",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_03_air_india",
+    "file": "files/ux_03_air_india.png",
+    "bucket": "clean",
+    "expected_merchant": "AIR INDIA EXPRESS",
+    "expected_date": "2026-11-19",
+    "expected_amount_paise": 488000,
+    "expected_category": "travel",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_04_bookmyshow",
+    "file": "files/ux_04_bookmyshow.png",
+    "bucket": "clean",
+    "expected_merchant": "BOOKMYSHOW",
+    "expected_date": "2026-12-14",
+    "expected_amount_paise": 50500,
+    "expected_category": "entertainment",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_05_tata_1mg",
+    "file": "files/ux_05_tata_1mg.png",
+    "bucket": "clean",
+    "expected_merchant": "TATA 1MG PHARMACY",
+    "expected_date": "2026-12-09",
+    "expected_amount_paise": 61240,
+    "expected_category": "healthcare",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_06_spotify_sub",
+    "file": "files/ux_06_spotify_sub.webp",
+    "bucket": "clean",
+    "expected_merchant": "SPOTIFY INDIA",
+    "expected_date": "2026-12-01",
+    "expected_amount_paise": 11900,
+    "expected_category": "subscriptions",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_07_coursera_edu",
+    "file": "files/ux_07_coursera_edu.png",
+    "bucket": "clean",
+    "expected_merchant": "COURSERA",
+    "expected_date": "2026-12-06",
+    "expected_amount_paise": 249900,
+    "expected_category": "education",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_08_ikea_shop",
+    "file": "files/ux_08_ikea_shop.png",
+    "bucket": "clean",
+    "expected_merchant": "IKEA INDIA",
+    "expected_date": "2026-12-11",
+    "expected_amount_paise": 149900,
+    "expected_category": "shopping",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_09_jiofiber_util",
+    "file": "files/ux_09_jiofiber_util.png",
+    "bucket": "clean",
+    "expected_merchant": "JIOFIBER BROADBAND",
+    "expected_date": "2026-12-03",
+    "expected_amount_paise": 117882,
+    "expected_category": "utilities",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_10_rotated_180",
+    "file": "files/ux_10_rotated_180.png",
+    "bucket": "degraded",
+    "expected_merchant": "RAPIDO BIKE TAXI",
+    "expected_date": "2026-12-16",
+    "expected_amount_paise": 14500,
+    "expected_category": "travel",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_11_blurred_food",
+    "file": "files/ux_11_blurred_food.png",
+    "bucket": "degraded",
+    "expected_merchant": "HALDIRAMS SWEETS",
+    "expected_date": "2026-12-17",
+    "expected_amount_paise": 62000,
+    "expected_category": "food",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_12_low_contrast_groc",
+    "file": "files/ux_12_low_contrast_groc.png",
+    "bucket": "degraded",
+    "expected_merchant": "MORE SUPERMARKET",
+    "expected_date": "2026-12-18",
+    "expected_amount_paise": 83550,
+    "expected_category": "groceries",
+    "expected_currency": "INR"
+  },
+  {
+    "id": "ux_13_eur_foreign",
+    "file": "files/ux_13_eur_foreign.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "EU CLOUD HOST",
+    "expected_date": "2026-12-10",
+    "expected_amount_paise": null,
+    "expected_category": "other",
+    "expected_currency": "EUR"
+  },
+  {
+    "id": "ux_14_multitotal_gst",
+    "file": "files/ux_14_multitotal_gst.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "METRO WHOLESALE",
+    "expected_date": "2026-12-12",
+    "expected_amount_paise": 129800,
+    "expected_category": "travel",
+    "expected_currency": "INR"
+  }
+]

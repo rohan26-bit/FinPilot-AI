@@ -1,0 +1,285 @@
+# Isolated local containerized development stack (never interferes with finpilot-ai demo DB on 5439).
+name: finpilot-dev
+
+x-mcp-common: &mcp-common
+  build:
+    context: .
+    dockerfile: Dockerfile.backend
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m
+  networks:
+    - dev_data_net
+    - dev_mcp_net
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-finpilot_container_dev}
+      POSTGRES_USER: ${DEV_POSTGRES_ADMIN_USER:-finpilot_admin}
+      POSTGRES_PASSWORD: ${DEV_POSTGRES_ADMIN_PASSWORD:-finpilot_dev_admin_local}
+      POSTGRES_TEST_DB: ""
+      POSTGRES_HOST_USER: finpilot_host
+      POSTGRES_HOST_PASSWORD: ${DEV_POSTGRES_HOST_PASSWORD:-finpilot_host_dev_pass}
+      POSTGRES_SERVER_USER: finpilot_server
+      POSTGRES_SERVER_PASSWORD: ${DEV_POSTGRES_SERVER_PASSWORD:-finpilot_server_dev_pass}
+      POSTGRES_TX_SERVER_USER: finpilot_tx_server
+      POSTGRES_TX_SERVER_PASSWORD: ${DEV_POSTGRES_TX_PASSWORD:-finpilot_tx_dev_pass}
+      POSTGRES_BUDGET_SERVER_USER: finpilot_budget_server
+      POSTGRES_BUDGET_SERVER_PASSWORD: ${DEV_POSTGRES_BUDGET_PASSWORD:-finpilot_budget_dev_pass}
+      POSTGRES_ANALYTICS_SERVER_USER: finpilot_analytics_server
+      POSTGRES_ANALYTICS_SERVER_PASSWORD: ${DEV_POSTGRES_ANALYTICS_PASSWORD:-finpilot_analytics_dev_pass}
+    # Strictly internal on dev_data_net (zero host port exposure by default).
+    volumes:
+      - finpilot_dev_pgdata:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - dev_data_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DEV_POSTGRES_ADMIN_USER:-finpilot_admin} -d ${DEV_POSTGRES_DB:-finpilot_container_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--save", "60", "1"]
+    volumes:
+      - finpilot_dev_redisdata:/data
+    networks:
+      - dev_data_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    command: ["sh", "-c", "alembic upgrade head && python scripts/seed_system_categories.py"]
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      ALEMBIC_DATABASE_URL: postgresql+psycopg://${DEV_POSTGRES_ADMIN_USER:-finpilot_admin}:${DEV_POSTGRES_ADMIN_PASSWORD:-finpilot_dev_admin_local}@postgres:5432/${DEV_POSTGRES_DB:-finpilot_container_dev}
+      POSTGRES_HOST_USER: finpilot_host
+      POSTGRES_HOST_PASSWORD: ${DEV_POSTGRES_HOST_PASSWORD:-finpilot_host_dev_pass}
+      POSTGRES_SERVER_USER: finpilot_server
+      POSTGRES_SERVER_PASSWORD: ${DEV_POSTGRES_SERVER_PASSWORD:-finpilot_server_dev_pass}
+      POSTGRES_TX_SERVER_USER: finpilot_tx_server
+      POSTGRES_TX_SERVER_PASSWORD: ${DEV_POSTGRES_TX_PASSWORD:-finpilot_tx_dev_pass}
+      POSTGRES_BUDGET_SERVER_USER: finpilot_budget_server
+      POSTGRES_BUDGET_SERVER_PASSWORD: ${DEV_POSTGRES_BUDGET_PASSWORD:-finpilot_budget_dev_pass}
+      POSTGRES_ANALYTICS_SERVER_USER: finpilot_analytics_server
+      POSTGRES_ANALYTICS_SERVER_PASSWORD: ${DEV_POSTGRES_ANALYTICS_PASSWORD:-finpilot_analytics_dev_pass}
+    networks:
+      - dev_data_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+  mcp-transactions:
+    <<: *mcp-common
+    command: ["python", "-m", "servers.transactions"]
+    environment:
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8101"
+      MCP_RESOURCE_HOST: mcp-transactions
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-transactions,backend,127.0.0.1,localhost
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${DEV_MCP_IDENTITY_SECRET:-finpilot-dev-mcp-identity-secret-32chars-minimum}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-finpilot_container_dev}
+      POSTGRES_SERVER_USER: finpilot_tx_server
+      POSTGRES_SERVER_PASSWORD: ${DEV_POSTGRES_TX_PASSWORD:-finpilot_tx_dev_pass}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8101/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  mcp-budgets:
+    <<: *mcp-common
+    command: ["python", "-m", "servers.budgets"]
+    environment:
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8102"
+      MCP_RESOURCE_HOST: mcp-budgets
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-budgets,backend,127.0.0.1,localhost
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${DEV_MCP_IDENTITY_SECRET:-finpilot-dev-mcp-identity-secret-32chars-minimum}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-finpilot_container_dev}
+      POSTGRES_SERVER_USER: finpilot_budget_server
+      POSTGRES_SERVER_PASSWORD: ${DEV_POSTGRES_BUDGET_PASSWORD:-finpilot_budget_dev_pass}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8102/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  mcp-analytics:
+    <<: *mcp-common
+    command: ["python", "-m", "servers.analytics"]
+    environment:
+      MCP_TRANSPORT: streamable_http
+      MCP_SERVER_HOST: "0.0.0.0"
+      MCP_SERVER_PORT: "8103"
+      MCP_RESOURCE_HOST: mcp-analytics
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-analytics,backend,127.0.0.1,localhost
+      MCP_ALLOWED_ORIGINS: http://backend:8000
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_IDENTITY_SECRET: ${DEV_MCP_IDENTITY_SECRET:-finpilot-dev-mcp-identity-secret-32chars-minimum}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-finpilot_container_dev}
+      POSTGRES_SERVER_USER: finpilot_analytics_server
+      POSTGRES_SERVER_PASSWORD: ${DEV_POSTGRES_ANALYTICS_PASSWORD:-finpilot_analytics_dev_pass}
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8103/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      APP_ENV: development
+      DEBUG: "false"
+      HOST_BIND: "0.0.0.0"
+      BACKEND_PORT: "8000"
+      BACKEND_WORKERS: "1"
+      FRONTEND_ORIGIN: http://127.0.0.1:5174
+      ALLOWED_ORIGINS: http://127.0.0.1:5174,http://localhost:5174
+      ALLOWED_HOSTS: 127.0.0.1,localhost,backend
+      TRUSTED_PROXY_HEADERS: "true"
+      COOKIE_SECURE: "false"
+      COOKIE_SAMESITE: lax
+      OPS_DIAGNOSTICS_ENABLED: "true"
+      OPS_DIAGNOSTICS_TOKEN: ${DEV_OPS_TOKEN:-}
+      SESSION_SECRET: ${DEV_SESSION_SECRET:-finpilot-dev-session-secret-min-32chars-local}
+      MCP_IDENTITY_SECRET: ${DEV_MCP_IDENTITY_SECRET:-finpilot-dev-mcp-identity-secret-32chars-minimum}
+      APPROVAL_SECRET: ${DEV_APPROVAL_SECRET:-finpilot-dev-approval-secret-min-32chars-local}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${DEV_POSTGRES_DB:-finpilot_container_dev}
+      POSTGRES_HOST_USER: finpilot_host
+      POSTGRES_HOST_PASSWORD: ${DEV_POSTGRES_HOST_PASSWORD:-finpilot_host_dev_pass}
+      REDIS_URL: redis://redis:6379/0
+      REDIS_KEY_PREFIX: "finpilot:dev:"
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: llama3.2:3b
+      OLLAMA_NUM_CTX: "3072"
+      OLLAMA_TIMEOUT_SECONDS: "35"
+      ASSISTANT_REQUEST_TIMEOUT_SECONDS: "45"
+      MCP_TRANSPORT_MODE: ${DEV_MCP_TRANSPORT_MODE:-streamable_http}
+      MCP_ALLOW_PRIVATE_NETWORK: "true"
+      MCP_ALLOWED_HOSTS: mcp-transactions,mcp-budgets,mcp-analytics,backend,127.0.0.1,localhost
+      MCP_ISSUER_URL: http://backend:8000
+      MCP_HOST_ORIGIN: http://backend:8000
+      MCP_TRANSACTIONS_URL: http://mcp-transactions:8101/mcp
+      MCP_BUDGETS_URL: http://mcp-budgets:8102/mcp
+      MCP_ANALYTICS_URL: http://mcp-analytics:8103/mcp
+      LOG_FORMAT: json
+      LOG_LEVEL: INFO
+    ports:
+      - "127.0.0.1:${DEV_BACKEND_PORT:-8001}:8000"
+    networks:
+      - dev_data_net
+      - dev_mcp_net
+      - dev_edge_net
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      mcp-transactions:
+        condition: service_healthy
+      mcp-budgets:
+        condition: service_healthy
+      mcp-analytics:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+      - /var/cache/nginx:size=32m
+      - /var/run:size=8m
+    ports:
+      - "127.0.0.1:${DEV_FRONTEND_PORT:-5174}:8080"
+    networks:
+      - dev_edge_net
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  dev_data_net:
+    internal: true
+  dev_mcp_net:
+    internal: true
+  dev_edge_net:
+    driver: bridge
+
+volumes:
+  finpilot_dev_pgdata:
+    name: finpilot_dev_pgdata
+  finpilot_dev_redisdata:
+    name: finpilot_dev_redisdata

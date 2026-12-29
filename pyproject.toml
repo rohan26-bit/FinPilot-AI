@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finpilot-ai"
+version = "3.0.0"
+description = "FinPilot AI - Personal Expense and Finance Management Assistant using Model Context Protocol"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-only" }
+readme = "README.md"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [".venv", "frontend", "database/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402"]
+"tests/evaluation/run_evaluation.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+markers = [
+    "unit: isolated unit tests with no external DB or subprocess dependencies",
+    "integration: real PostgreSQL integration tests",
+    "mcp: real MCP STDIO subprocess integration tests",
+    "security: security and isolation regression tests",
+    "evaluation: local LLM evaluation tests against Ollama",
+    "e2e: browser and end-to-end tests",
+]

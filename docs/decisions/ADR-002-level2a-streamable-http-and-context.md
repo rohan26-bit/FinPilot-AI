@@ -1,0 +1,11 @@
+# ADR-002: Level 2A Streamable HTTP Auth, Monetary Extraction, and Session Context
+
+- **Status**: Accepted
+- **Date**: 2026-12-25
+- **Context**: Extending Level 1 STDIO-only FinPilot AI (`v1.0.0`, `05b723e`) to dual-transport STDIO + Streamable HTTP, deterministic INR monetary extraction, genuine multi-server orchestration, session-isolated conversation context, and advanced filtering.
+- **Decisions**:
+  1. **Official SDK Streamable HTTP + Request-Scoped Bearer Auth**: Used `mcp.streamable_http_app()` with `AuthSettings(validate_token_resource=True)` and `FinPilotBearerTokenVerifier(TokenVerifier)` verifying HMAC-SHA256 tokens bound to `aud`, `resource`, `scope`, `user_id`, and live DB `sessions`. HTTP mode explicitly disallows `FINPILOT_IDENTITY_TOKEN` env fallback (`get_access_token()` only).
+  2. **Pure ASGI Security Middleware**: Implemented `_HttpSecurityMiddleware` directly as an ASGI callable via `starlette_app.add_middleware(...)` instead of `BaseHTTPMiddleware` (which buffers streaming responses and does not exist as `@Starlette.middleware("http")`), enforcing loopback source IP, `Origin` allowlist, loopback `Host`, `1 MiB` request cap, and sliding-window rate limits while keeping `GET /mcp` SSE streams unbuffered.
+  3. **Single Monetary Contract & Deterministic Extraction**: Separated `shared/finance/extraction.py` and `shared/finance/categories.py` outside generic MCP discovery/transport layers. `reconcile_proposed_write_amount` compares every model-proposed write against canonical user INR decimal amounts before creating any `PendingApproval`, catching unit errors such as `45050` for `₹450.50`.
+  4. **In-Process Bounded `ConversationContextStore` without Redis**: Evaluated localhost single-process concurrency (`max_sessions=50`, TTL matching `session_ttl_minutes`, immediate clearing on logout/revocation) as sufficient for Level 2A without introducing external Redis infrastructure.
+- **Consequences**: All 18 tools, 4 resources, 4 prompts, and Streamable HTTP SSE notifications work cleanly across STDIO, HTTP, and mixed transports; private first-party bearer auth remains deliberately scoped to localhost (`127.0.0.1`) pending federated OAuth if remote multi-host deployment is ever needed.

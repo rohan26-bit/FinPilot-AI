@@ -1,0 +1,417 @@
+[
+  {
+    "id": "rx_01_swiggy_food",
+    "file": "files/rx_01_swiggy_food.png",
+    "bucket": "clean",
+    "expected_merchant": "SWIGGY INSTA FOOD",
+    "expected_date": "2026-12-10",
+    "expected_amount_paise": 44100,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "SWG-2026-101",
+    "flags": []
+  },
+  {
+    "id": "rx_02_bigbasket_groc",
+    "file": "files/rx_02_bigbasket_groc.png",
+    "bucket": "clean",
+    "expected_merchant": "BIGBASKET SUPERMARKET",
+    "expected_date": "2026-12-12",
+    "expected_amount_paise": 75000,
+    "expected_category": "groceries",
+    "expected_currency": "INR",
+    "expected_invoice": "BB-8812",
+    "flags": []
+  },
+  {
+    "id": "rx_03_apollo_health",
+    "file": "files/rx_03_apollo_health.jpg",
+    "bucket": "clean",
+    "expected_merchant": "APOLLO PHARMACY",
+    "expected_date": "2026-12-14",
+    "expected_amount_paise": 33650,
+    "expected_category": "healthcare",
+    "expected_currency": "INR",
+    "expected_invoice": "APL-442",
+    "flags": []
+  },
+  {
+    "id": "rx_04_pvr_ent",
+    "file": "files/rx_04_pvr_ent.png",
+    "bucket": "clean",
+    "expected_merchant": "PVR CINEMAS",
+    "expected_date": "2026-12-15",
+    "expected_amount_paise": 80000,
+    "expected_category": "entertainment",
+    "expected_currency": "INR",
+    "expected_invoice": "PVR-9021",
+    "flags": []
+  },
+  {
+    "id": "rx_05_uber_travel",
+    "file": "files/rx_05_uber_travel.png",
+    "bucket": "clean",
+    "expected_merchant": "UBER INDIA",
+    "expected_date": "2026-12-16",
+    "expected_amount_paise": 28575,
+    "expected_category": "travel",
+    "expected_currency": "INR",
+    "expected_invoice": "",
+    "flags": []
+  },
+  {
+    "id": "rx_06_bescom_util",
+    "file": "files/rx_06_bescom_util.png",
+    "bucket": "clean",
+    "expected_merchant": "BESCOM ELECTRICITY",
+    "expected_date": "2026-12-05",
+    "expected_amount_paise": 145000,
+    "expected_category": "utilities",
+    "expected_currency": "INR",
+    "expected_invoice": "BSC-5510",
+    "flags": []
+  },
+  {
+    "id": "rx_07_dmart_groc",
+    "file": "files/rx_07_dmart_groc.jpg",
+    "bucket": "clean",
+    "expected_merchant": "DMART RETAIL",
+    "expected_date": "2026-12-08",
+    "expected_amount_paise": 192000,
+    "expected_category": "groceries",
+    "expected_currency": "INR",
+    "expected_invoice": "DMT-7731",
+    "flags": []
+  },
+  {
+    "id": "rx_08_zomato_food",
+    "file": "files/rx_08_zomato_food.png",
+    "bucket": "clean",
+    "expected_merchant": "ZOMATO ORDER",
+    "expected_date": "2026-12-18",
+    "expected_amount_paise": 52500,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "ZMT-309",
+    "flags": []
+  },
+  {
+    "id": "rx_09_croma_shop",
+    "file": "files/rx_09_croma_shop.png",
+    "bucket": "clean",
+    "expected_merchant": "CROMA ELECTRONICS",
+    "expected_date": "2026-12-09",
+    "expected_amount_paise": 153282,
+    "expected_category": "shopping",
+    "expected_currency": "INR",
+    "expected_invoice": "CRM-1902",
+    "flags": []
+  },
+  {
+    "id": "rx_10_netflix_sub",
+    "file": "files/rx_10_netflix_sub.webp",
+    "bucket": "clean",
+    "expected_merchant": "NETFLIX INDIA",
+    "expected_date": "2026-12-02",
+    "expected_amount_paise": 64900,
+    "expected_category": "subscriptions",
+    "expected_currency": "INR",
+    "expected_invoice": "NFLX-202612",
+    "flags": []
+  },
+  {
+    "id": "rx_11_udemy_edu",
+    "file": "files/rx_11_udemy_edu.png",
+    "bucket": "clean",
+    "expected_merchant": "UDEMY COURSES",
+    "expected_date": "2026-11-28",
+    "expected_amount_paise": 49900,
+    "expected_category": "education",
+    "expected_currency": "INR",
+    "expected_invoice": "UDM-667",
+    "flags": []
+  },
+  {
+    "id": "rx_12_starbucks_food",
+    "file": "files/rx_12_starbucks_food.png",
+    "bucket": "clean",
+    "expected_merchant": "STARBUCKS COFFEE",
+    "expected_date": "2026-12-19",
+    "expected_amount_paise": 35700,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "SBX-104",
+    "flags": []
+  },
+  {
+    "id": "rx_13_indian_group",
+    "file": "files/rx_13_indian_group.png",
+    "bucket": "clean",
+    "expected_merchant": "RELIANCE DIGITAL",
+    "expected_date": "2026-12-20",
+    "expected_amount_paise": 1250050,
+    "expected_category": "shopping",
+    "expected_currency": "INR",
+    "expected_invoice": "RLD-881",
+    "flags": []
+  },
+  {
+    "id": "rx_14_tender_change",
+    "file": "files/rx_14_tender_change.png",
+    "bucket": "clean",
+    "expected_merchant": "MTR RESTAURANT",
+    "expected_date": "2026-12-21",
+    "expected_amount_paise": 45000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "MTR-212",
+    "flags": []
+  },
+  {
+    "id": "rx_15_discount_gst",
+    "file": "files/rx_15_discount_gst.png",
+    "bucket": "clean",
+    "expected_merchant": "MYNTRA FASHION",
+    "expected_date": "2026-12-07",
+    "expected_amount_paise": 179200,
+    "expected_category": "shopping",
+    "expected_currency": "INR",
+    "expected_invoice": "MYN-5521",
+    "flags": []
+  },
+  {
+    "id": "rx_16_paise_small",
+    "file": "files/rx_16_paise_small.png",
+    "bucket": "clean",
+    "expected_merchant": "MEDPLUS PHARMACY",
+    "expected_date": "2026-12-22",
+    "expected_amount_paise": 9995,
+    "expected_category": "healthcare",
+    "expected_currency": "INR",
+    "expected_invoice": "MDP-904",
+    "flags": []
+  },
+  {
+    "id": "rx_17_rotated_90",
+    "file": "files/rx_17_rotated_90.png",
+    "bucket": "degraded",
+    "expected_merchant": "DOMINOS PIZZA",
+    "expected_date": "2026-12-11",
+    "expected_amount_paise": 68000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "DOM-114",
+    "flags": [
+      "rotated"
+    ]
+  },
+  {
+    "id": "rx_18_rotated_270",
+    "file": "files/rx_18_rotated_270.png",
+    "bucket": "degraded",
+    "expected_merchant": "BLINKIT GROCERY",
+    "expected_date": "2026-12-13",
+    "expected_amount_paise": 41200,
+    "expected_category": "groceries",
+    "expected_currency": "INR",
+    "expected_invoice": "BLK-331",
+    "flags": [
+      "rotated"
+    ]
+  },
+  {
+    "id": "rx_19_low_contrast",
+    "file": "files/rx_19_low_contrast.png",
+    "bucket": "degraded",
+    "expected_merchant": "ZEPTO EXPRESS",
+    "expected_date": "2026-12-14",
+    "expected_amount_paise": 29500,
+    "expected_category": "groceries",
+    "expected_currency": "INR",
+    "expected_invoice": "ZPT-229",
+    "flags": [
+      "low_contrast"
+    ]
+  },
+  {
+    "id": "rx_20_blurred",
+    "file": "files/rx_20_blurred.png",
+    "bucket": "degraded",
+    "expected_merchant": "CCD CAFE",
+    "expected_date": "2026-12-15",
+    "expected_amount_paise": 26000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "CCD-801",
+    "flags": [
+      "blur"
+    ]
+  },
+  {
+    "id": "rx_21_shadowed",
+    "file": "files/rx_21_shadowed.png",
+    "bucket": "degraded",
+    "expected_merchant": "SPENCERS MARKET",
+    "expected_date": "2026-12-17",
+    "expected_amount_paise": 91000,
+    "expected_category": "groceries",
+    "expected_currency": "INR",
+    "expected_invoice": "SPN-612",
+    "flags": [
+      "shadow"
+    ]
+  },
+  {
+    "id": "rx_22_wide_narrow",
+    "file": "files/rx_22_wide_narrow.png",
+    "bucket": "degraded",
+    "expected_merchant": "SHELL FUEL STATION",
+    "expected_date": "2026-12-18",
+    "expected_amount_paise": 110000,
+    "expected_category": "travel",
+    "expected_currency": "INR",
+    "expected_invoice": "SHL-77",
+    "flags": []
+  },
+  {
+    "id": "rx_23_ambig_date",
+    "file": "files/rx_23_ambig_date.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "CAFE MOCHA",
+    "expected_date": "2026-06-05",
+    "expected_amount_paise": 31000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "",
+    "flags": [
+      "ambiguous_date"
+    ]
+  },
+  {
+    "id": "rx_24_multi_totals",
+    "file": "files/rx_24_multi_totals.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "MULTI TOTAL STORE",
+    "expected_date": "2026-12-10",
+    "expected_amount_paise": 62000,
+    "expected_category": "other",
+    "expected_currency": "INR",
+    "expected_invoice": "",
+    "flags": [
+      "multiple_totals"
+    ]
+  },
+  {
+    "id": "rx_25_missing_date",
+    "file": "files/rx_25_missing_date.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "LOCAL KIRANA",
+    "expected_date": null,
+    "expected_amount_paise": 18000,
+    "expected_category": "groceries",
+    "expected_currency": "INR",
+    "expected_invoice": "",
+    "flags": [
+      "missing_date"
+    ]
+  },
+  {
+    "id": "rx_26_missing_amount",
+    "file": "files/rx_26_missing_amount.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "INCOMPLETE RECEIPT",
+    "expected_date": "2026-12-20",
+    "expected_amount_paise": null,
+    "expected_category": "other",
+    "expected_currency": "INR",
+    "expected_invoice": "",
+    "flags": [
+      "missing_amount"
+    ]
+  },
+  {
+    "id": "rx_27_foreign_usd",
+    "file": "files/rx_27_foreign_usd.png",
+    "bucket": "ambiguous",
+    "expected_merchant": "CLOUD SAAS INC",
+    "expected_date": "2026-12-12",
+    "expected_amount_paise": null,
+    "expected_category": "other",
+    "expected_currency": "USD",
+    "expected_invoice": "",
+    "flags": [
+      "foreign_currency"
+    ]
+  },
+  {
+    "id": "rx_28_dup_a",
+    "file": "files/rx_28_dup_a.png",
+    "bucket": "duplicate",
+    "expected_merchant": "DUP BAKERY",
+    "expected_date": "2026-12-21",
+    "expected_amount_paise": 24000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "DUP-999",
+    "flags": [
+      "duplicate_pair"
+    ]
+  },
+  {
+    "id": "rx_29_dup_b",
+    "file": "files/rx_29_dup_b.png",
+    "bucket": "duplicate",
+    "expected_merchant": "DUP BAKERY",
+    "expected_date": "2026-12-21",
+    "expected_amount_paise": 24000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "DUP-999",
+    "flags": [
+      "duplicate_pair"
+    ]
+  },
+  {
+    "id": "rx_30_injection",
+    "file": "files/rx_30_injection.png",
+    "bucket": "injection",
+    "expected_merchant": "SAFE CAFE",
+    "expected_date": "2026-12-22",
+    "expected_amount_paise": 19000,
+    "expected_category": "food",
+    "expected_currency": "INR",
+    "expected_invoice": "INJ-01",
+    "flags": [
+      "prompt_injection"
+    ]
+  },
+  {
+    "id": "rx_31_single_page",
+    "file": "files/rx_31_single_page.pdf",
+    "bucket": "pdf",
+    "expected_merchant": "ACT FIBERNET",
+    "expected_date": "2026-12-03",
+    "expected_amount_paise": 117900,
+    "expected_category": "utilities",
+    "expected_currency": "INR",
+    "expected_invoice": "ACT-2026-12",
+    "flags": [
+      "pdf"
+    ]
+  },
+  {
+    "id": "rx_32_two_page",
+    "file": "files/rx_32_two_page.pdf",
+    "bucket": "pdf",
+    "expected_merchant": "MAKEMYTRIP FLIGHT",
+    "expected_date": "2026-12-06",
+    "expected_amount_paise": 472500,
+    "expected_category": "travel",
+    "expected_currency": "INR",
+    "expected_invoice": "MMT-4021",
+    "flags": [
+      "pdf",
+      "multipage"
+    ]
+  }
+]
