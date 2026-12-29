@@ -49,35 +49,39 @@ jobs:
 
       - name: Verify no committed secrets, .env files, or machine-specific paths
         run: |
-          python -c "
-          import pathlib, re, sys
+          python - <<'PY'
+          import pathlib
+          import re
+          import sys
+
           bad_files = [
               p.as_posix()
-              for p in pathlib.Path('.').rglob('*')
+              for p in pathlib.Path(".").rglob("*")
               if p.is_file()
-              and '.git' not in p.parts
+              and ".git" not in p.parts
               and (
-                  (p.name.startswith('.env') and not p.name.endswith('.example'))
-                  or p.name in ('demo_credentials.json', 'showcase_creds.json')
-                  or p.suffix.lower() in ('.pem', '.key', '.crt', '.p12', '.pfx', '.dump', '.bak')
+                  (p.name.startswith(".env") and not p.name.endswith(".example"))
+                  or p.name in ("demo_credentials.json", "showcase_creds.json")
+                  or p.suffix.lower() in (".pem", ".key", ".crt", ".p12", ".pfx", ".dump", ".bak")
               )
           ]
           if bad_files:
-              print('Forbidden files tracked:', bad_files)
+              print("Forbidden files tracked:", bad_files)
               sys.exit(1)
-          path_rx = re.compile(r'file:/{3}[A-Za-z]:/|[A-Za-z]:[/\\]Users[/\\]', re.IGNORECASE)
+
+          path_rx = re.compile(r"file:/{3}[A-Za-z]:/|[A-Za-z]:[/\\]Users[/\\]", re.IGNORECASE)
           bad_paths = []
-          for p in pathlib.Path('.').rglob('*'):
-              if not p.is_file() or '.git' in p.parts or p.suffix.lower() in ('.png', '.jpg', '.webp', '.woff', '.woff2'):
+          for p in pathlib.Path(".").rglob("*"):
+              if not p.is_file() or ".git" in p.parts or p.suffix.lower() in (".png", ".jpg", ".webp", ".woff", ".woff2"):
                   continue
-              txt = p.read_text(encoding='utf-8', errors='ignore')
+              txt = p.read_text(encoding="utf-8", errors="ignore")
               if path_rx.search(txt):
                   bad_paths.append(p.as_posix())
           if bad_paths:
-              print('Machine-local paths found:', bad_paths)
+              print("Machine-local paths found:", bad_paths)
               sys.exit(1)
-          print('Secret and local-path check passed.')
-          "
+          print("Secret and local-path check passed.")
+          PY
 
       - name: Validate Compose configurations
         run: |
@@ -154,29 +158,36 @@ jobs:
 
       - name: Initialize least-privilege PostgreSQL roles on service container
         run: |
-          python -c "
-          import os, psycopg
+          python - <<'PY'
+          import os
+          import psycopg
+          from psycopg import sql
+
           roles = [
-              (os.environ['POSTGRES_HOST_USER'], os.environ['POSTGRES_HOST_PASSWORD']),
-              (os.environ['POSTGRES_SERVER_USER'], os.environ['POSTGRES_SERVER_PASSWORD']),
-              (os.environ['POSTGRES_TX_SERVER_USER'], os.environ['POSTGRES_TX_SERVER_PASSWORD']),
-              (os.environ['POSTGRES_BUDGET_SERVER_USER'], os.environ['POSTGRES_BUDGET_SERVER_PASSWORD']),
-              (os.environ['POSTGRES_ANALYTICS_SERVER_USER'], os.environ['POSTGRES_ANALYTICS_SERVER_PASSWORD']),
+              (os.environ["POSTGRES_HOST_USER"], os.environ["POSTGRES_HOST_PASSWORD"]),
+              (os.environ["POSTGRES_SERVER_USER"], os.environ["POSTGRES_SERVER_PASSWORD"]),
+              (os.environ["POSTGRES_TX_SERVER_USER"], os.environ["POSTGRES_TX_SERVER_PASSWORD"]),
+              (os.environ["POSTGRES_BUDGET_SERVER_USER"], os.environ["POSTGRES_BUDGET_SERVER_PASSWORD"]),
+              (os.environ["POSTGRES_ANALYTICS_SERVER_USER"], os.environ["POSTGRES_ANALYTICS_SERVER_PASSWORD"]),
           ]
           with psycopg.connect(
-              host=os.environ['POSTGRES_HOST'],
-              port=os.environ['POSTGRES_PORT'],
-              dbname=os.environ['POSTGRES_TEST_DB'],
-              user=os.environ['POSTGRES_ADMIN_USER'],
-              password=os.environ['POSTGRES_ADMIN_PASSWORD'],
+              host=os.environ["POSTGRES_HOST"],
+              port=os.environ["POSTGRES_PORT"],
+              dbname=os.environ["POSTGRES_TEST_DB"],
+              user=os.environ["POSTGRES_ADMIN_USER"],
+              password=os.environ["POSTGRES_ADMIN_PASSWORD"],
               autocommit=True,
           ) as conn:
               for role, pw in roles:
-                  exists = conn.execute('SELECT 1 FROM pg_roles WHERE rolname = %s', (role,)).fetchone()
+                  exists = conn.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone()
                   if not exists:
-                      conn.execute(f'CREATE ROLE {role} LOGIN PASSWORD %s NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE', (pw,))
-          print('Least-privilege roles initialized.')
-          "
+                      conn.execute(
+                          sql.SQL(
+                              "CREATE ROLE {} LOGIN PASSWORD {} NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE"
+                          ).format(sql.Identifier(role), sql.Literal(pw))
+                      )
+          print("Least-privilege roles initialized.")
+          PY
 
       - name: Run database migration upgrade, downgrade check, re-upgrade, and system category seed
         run: |
